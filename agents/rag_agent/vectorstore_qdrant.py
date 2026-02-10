@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import List, Dict, Any, Tuple, Optional
 
 from langchain_core.documents import Document
-from langchain.storage.file_system import LocalFileStore
+from langchain_core.stores import InMemoryStore
 from langchain_qdrant import FastEmbedSparse, QdrantVectorStore, RetrievalMode
 from qdrant_client import QdrantClient, models
 from qdrant_client.http.models import Distance, SparseVectorParams, VectorParams, OptimizersConfigDiff
@@ -55,7 +55,7 @@ class VectorStore:
             self.logger.error(f"Error creating collection: {e}")
             raise e
             
-    def load_vectorstore(self) -> Tuple[QdrantVectorStore, LocalFileStore]:
+    def load_vectorstore(self) -> Tuple[QdrantVectorStore, InMemoryStore]:
         """
         Load existing vectorstore and docstore for retrieval operations without ingesting new documents.
         
@@ -82,7 +82,7 @@ class VectorStore:
         )
         
         # Document storage
-        docstore = LocalFileStore(self.docstore_local_path)
+        docstore = InMemoryStore()
         
         self.logger.info(f"Successfully loaded existing vectorstore and docstore")
         return qdrant_vectorstore, docstore
@@ -91,7 +91,7 @@ class VectorStore:
             self,
             document_chunks: List[str],
             document_path: str,
-        ) -> Tuple[QdrantVectorStore, LocalFileStore, List[str]]:
+        ) -> Tuple[QdrantVectorStore, InMemoryStore, List[str]]:
         """
         Create a vector store from document chunks or upsert documents to existing store.
         
@@ -144,7 +144,7 @@ class VectorStore:
         )
         
         # Document storage for parent documents
-        docstore = LocalFileStore(self.docstore_local_path)
+        docstore = InMemoryStore()
         
         # Ingest documents into vector and doc stores
         qdrant_vectorstore.add_documents(documents=langchain_documents, ids=doc_ids)
@@ -157,7 +157,7 @@ class VectorStore:
             self,
             query: str,
             vectorstore: QdrantVectorStore,
-            docstore: LocalFileStore,
+            docstore: InMemoryStore,
         ) -> Tuple[List[Dict[str, Any]], List[str]]:
         """
         Retrieve relevant chunks based on a query.
