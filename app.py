@@ -17,7 +17,7 @@ import uvicorn
 import requests
 from werkzeug.utils import secure_filename
 from pydub import AudioSegment
-from elevenlabs.client import ElevenLabs
+from elevenlabs import ElevenLabs
 
 from config import Config
 from agents.agent_decision import process_query
